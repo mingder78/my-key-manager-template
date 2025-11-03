@@ -2,7 +2,22 @@
 import { KeyManager } from './key-management/KeyManager';
 import { InMemoryStorage } from './key-management/storage/InMemoryStorage';
 
-async function demo() {
+/**
+ * @example
+ * Basic usage:
+ * ```ts
+ * const ecdsaKeyId = await km.generateKeyPair('ecdsa');
+ * ```
+ *
+ * @example
+ * Signature:
+ * ```ts
+ * const message = 'Hello, secure world!';
+ * const signature = await km.sign(ecdsaKeyId, message);
+ * ```
+ */
+
+export async function demo() {
   console.log('Starting KeyManager Demo...\n');
 
   // Use in-memory storage (you can swap with LocalStorageAdapter later)

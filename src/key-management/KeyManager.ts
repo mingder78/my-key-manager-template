@@ -21,8 +21,13 @@ export class KeyManager {
   }
 
   /**
-   * Generate a new key pair
-   */
+  * Generate a new key pair
+  * @example
+  * Basic usage:
+  * ```ts
+  * const ecdsaKeyId = await km.generateKeyPair('ecdsa');
+  * ```
+  **/
   async generateKeyPair(
     type: KeyType = 'ecdsa',
     id?: string
