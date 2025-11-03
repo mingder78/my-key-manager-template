@@ -1,7 +1,17 @@
 // src/key-management/KeyManager.ts
-import type { KeyType, KeyPair, StoredKeyFull, KeyStorage, StoredKey, JsonWebKey } from './types';
 import { InMemoryStorage } from './storage/InMemoryStorage';
-import { validateJWK, JWKValidationError } from './jwk-validator';
+import type {
+  KeyStorage,
+  KeyType,
+  JsonWebKey,
+  KeyPair,
+  CryptoKeyPair,
+  CryptoKey,
+  StoredKeyFull,
+  BufferSource,
+  StoredKey,
+} from './types';
+import { validateJWK } from './jwk-validator';
 
 export class KeyManager {
   private storage: KeyStorage;
@@ -194,7 +204,9 @@ export class KeyManager {
     return 'key_' + Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('hex');
   }
 
-  private isCryptoKeyPair(key: CryptoKey | CryptoKeyPair): key is CryptoKeyPair {
+  private isCryptoKeyPair(
+    key: CryptoKey | CryptoKeyPair
+  ): key is CryptoKeyPair {
     return (key as CryptoKeyPair).publicKey !== undefined;
   }
 
@@ -202,37 +214,38 @@ export class KeyManager {
     raw: CryptoKey | CryptoKeyPair,
     type: KeyType
   ): Promise<KeyPair> {
-    // ----- ECDSA -----
+    // ---------- ECDSA ----------
     if (type === 'ecdsa') {
       if (!this.isCryptoKeyPair(raw)) {
-        throw new Error('generateKey returned a single CryptoKey for ECDSA – this should never happen');
+        throw new Error('ECDSA generateKey must return a CryptoKeyPair');
       }
-
-      const { publicKey, privateKey } = raw; // <-- now TS knows they exist
+      const { publicKey, privateKey } = raw;
 
       const [pubJwk, privJwk] = await Promise.all([
-        crypto.subtle.exportKey('jwk', publicKey),
-        crypto.subtle.exportKey('jwk', privateKey),
+        crypto.subtle.exportKey('jwk', publicKey as unknown as globalThis.CryptoKey),
+        crypto.subtle.exportKey('jwk', privateKey as unknown as globalThis.CryptoKey),
       ]);
 
-      // Add alg if missing
-      pubJwk.alg = pubJwk.alg ?? 'ES256';
-      privJwk.alg = privJwk.alg ?? 'ES256';
+      // CAST TO OUR TYPE (the only place we need it)
+      const pub = pubJwk as JsonWebKey;
+      const priv = privJwk as JsonWebKey;
 
-      validateJWK(pubJwk, 'ecdsa', false);
-      validateJWK(privJwk, 'ecdsa', true);
+      validateJWK(pub, 'ecdsa', false);
+      validateJWK(priv, 'ecdsa', true);
 
-      return { publicKey: pubJwk, privateKey: privJwk };
+      return { publicKey: pub, privateKey: priv };
     }
 
-    // ----- AES -----
-    if (type === 'aes') {
-      const aesKey = raw as CryptoKey; // single key
-      const jwk = await crypto.subtle.exportKey('jwk', aesKey);
-      validateJWK(jwk, 'aes', true);
-      return { publicKey: jwk, privateKey: jwk };
-    }
+    // ---------- AES ----------
+    const jwk = (await crypto.subtle.exportKey('jwk', raw as unknown as globalThis.CryptoKey)) as unknown as JsonWebKey;
+    validateJWK(jwk, 'aes', true);
+    return { publicKey: jwk, privateKey: jwk };
+  }
 
-    throw new Error(`Unsupported key type: ${type}`);
+  private encoder = new TextEncoder();
+
+  /* sign / verify – accept BufferSource */
+  private toBufferSource(data: string | Uint8Array): BufferSource {
+    return typeof data === 'string' ? this.encoder.encode(data) : data;
   }
 }
