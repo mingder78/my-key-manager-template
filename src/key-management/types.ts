@@ -37,7 +37,7 @@ export interface Algorithm {
 export type AlgorithmIdentifier = Algorithm | string;
 
 /** BufferSource = ArrayBuffer | TypedArray (Uint8Array, etc.) */
-export type BufferSource = ArrayBuffer | ArrayBufferView;
+// export type BufferSource = ArrayBuffer | ArrayBufferView; // fix bugs
 
 export interface CryptoKey {
   readonly type: 'public' | 'private' | 'secret';

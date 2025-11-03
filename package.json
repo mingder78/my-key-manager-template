@@ -1,6 +1,6 @@
 {
   "name": "my-typedoc-template",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "My awesome project with typedocs",
   "module": "index.ts",
   "type": "module",

@@ -8,7 +8,6 @@ import type {
   CryptoKeyPair,
   CryptoKey,
   StoredKeyFull,
-  BufferSource,
   StoredKey,
 } from './types';
 import { validateJWK } from './jwk-validator';
@@ -73,7 +72,7 @@ export class KeyManager {
     const signature = await crypto.subtle.sign(
       { name: 'ECDSA', hash: 'SHA-256' },
       privateKey,
-      typeof data === 'string' ? encoder.encode(data) : data
+      this.toBufferSource(data)
     );
 
     return Buffer.from(signature).toString('hex');
@@ -105,7 +104,7 @@ export class KeyManager {
       { name: 'ECDSA', hash: 'SHA-256' },
       publicKey,
       signature,
-      typeof data === 'string' ? encoder.encode(data) : data
+      this.toBufferSource(data)
     );
   }
 
