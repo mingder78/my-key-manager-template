@@ -1,7 +1,7 @@
 {
-  "name": "my-typedoc-template",
+  "name": "my-key-manager-template",
   "version": "0.0.3",
-  "description": "My awesome project with typedocs",
+  "description": "My Key Manager with typedocs",
   "module": "index.ts",
   "type": "module",
   "private": true,

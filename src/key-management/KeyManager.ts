@@ -9,6 +9,7 @@ import type {
   CryptoKey,
   StoredKeyFull,
   StoredKey,
+  BufferSource,
 } from './types';
 import { validateJWK } from './jwk-validator';
 
@@ -204,13 +205,13 @@ export class KeyManager {
   }
 
   private isCryptoKeyPair(
-    key: CryptoKey | CryptoKeyPair
-  ): key is CryptoKeyPair {
-    return (key as CryptoKeyPair).publicKey !== undefined;
+    key: globalThis.CryptoKey | globalThis.CryptoKeyPair
+  ): key is globalThis.CryptoKeyPair {
+    return (key as globalThis.CryptoKeyPair).publicKey !== undefined;
   }
 
   private async subtleToKeyPair(
-    raw: CryptoKey | CryptoKeyPair,
+    raw: globalThis.CryptoKey | globalThis.CryptoKeyPair,
     type: KeyType
   ): Promise<KeyPair> {
     // ---------- ECDSA ----------
